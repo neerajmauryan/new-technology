@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ZELLO-PRO // Tactical PTT Walkie-Talkie</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- MULTI-PERSON TACTICAL CONNECTION HUB -->
+  <div class="multi-person-hub">
+    <div class="hub-group">
+      <span class="hub-label">SQUAD FREQUENCY / ROOM:</span>
+      <span class="hub-room-pill" id="displayRoomCode">DELTA</span>
+      <span class="hub-label" id="connectionStatus" role="status">CONNECTING</span>
+      <button class="btn-hub" id="btnChangeRoom" title="Change Squad Room">CHANGE</button>
+      <span class="hub-label" style="margin-left: 6px;">UNITS:</span>
+      <span style="font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: #00ff66;" id="topUnitCount">1 ONLINE</span>
+    </div>
+    <div class="hub-group">
+      <button class="btn-hub btn-highlight" id="btnShowDeviceLink" title="Show the room name, LAN link, and QR code for another device">
+        <span>📱</span> CONNECT DEVICE
+      </button>
+      <button class="btn-hub btn-highlight" id="btnOpenPartnerTab" title="Open 2nd operator in another tab to test 2-person walkie-talkie">
+        <span>👥</span> OPEN 2ND OPERATOR TAB
+      </button>
+      <button class="btn-hub" id="btnCopyInvite" title="Copy direct link to invite others on phone or PC">
+        <span>🔗</span> COPY INVITE LINK
+      </button>
+      <button class="btn-hub" id="btnMicPermission" title="Enable or test microphone">
+        <span id="micStatusIcon">🎙️</span> <span id="micStatusText">MIC: ENABLE</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="app-viewport">
+    
+    <!-- LEFT: HANDHELD WALKIE-TALKIE CHASSIS -->
+    <div class="radio-chassis-wrapper">
+      
+      <!-- Top Hardware (Antenna & Rotary Knobs) -->
+      <div class="radio-top-hardware">
+        <div class="radio-antenna">
+          <div class="antenna-tip"></div>
+        </div>
+
+        <div class="hardware-knob-cluster">
+          <div class="hardware-knob-unit">
+            <span>VOL</span>
+            <div class="rotary-knob volume-knob" id="knobVolume" title="Rotate / Click to adjust volume"></div>
+          </div>
+          <div class="hardware-knob-unit">
+            <span>CH SELECT</span>
+            <div class="rotary-knob channel-knob" id="knobChannel" title="Rotate / Click to switch channel"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Rugged Chassis -->
+      <div class="radio-chassis">
+        
+        <!-- Header Branding & LEDs -->
+        <div class="radio-header-strip">
+          <div class="brand-badge">
+            <div class="brand-logo-icon"></div>
+            <div>
+              <div class="brand-name">ZELLO-TAC</div>
+              <div class="brand-model">UHF/VHF MIL-SPEC PTT</div>
+            </div>
+          </div>
+
+          <div class="status-leds">
+            <div class="led-indicator power">
+              <div class="led-dot"></div>
+              <span>PWR</span>
+            </div>
+            <div class="led-indicator tx" id="ledTx">
+              <div class="led-dot"></div>
+              <span>TX</span>
+            </div>
+            <div class="led-indicator rx" id="ledRx">
+              <div class="led-dot"></div>
+              <span>RX</span>
+            </div>
+            <div class="led-indicator sos" id="ledSos">
+              <div class="led-dot"></div>
+              <span>SOS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- OLED Tactical Screen -->
+        <div class="radio-oled-screen">
+          <div class="oled-top-bar">
+            <div class="oled-signal-bars">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div id="oledCallsign">OP-CALLSIGN</div>
+            <div id="oledBattery">BAT: 94%</div>
+            <div id="oledTime">12:00:00</div>
+          </div>
+
+          <div class="oled-channel-info">
+            <div class="oled-channel-name" id="oledChannelName">CH-01 [ALPHA]</div>
+            <div class="oled-frequency" id="oledFrequency">462.5625 MHz</div>
+          </div>
+
+          <div class="oled-speaker-banner">
+            <div class="status-badge" id="oledStatusBadge">STANDBY</div>
+            <div class="speaker-callsign" id="oledSpeakerCallsign">READY</div>
+          </div>
+
+          <!-- Oscilloscope & Visualizer -->
+          <div class="oled-visualizer-container">
+            <canvas id="oscilloscopeCanvas" width="400" height="52"></canvas>
+          </div>
+
+          <!-- Live Speech-to-Text Transcription HUD -->
+          <div class="oled-caption-box" id="oledCaptions">
+            [VOX-STT] Ready. Press PTT or Spacebar to transmit...
+          </div>
+        </div>
+
+        <!-- Push-To-Talk Button Section -->
+        <div class="radio-controls-area">
+          <div class="ptt-button-housing">
+            <button class="ptt-button" id="pttButton" title="Push and hold to talk (or hold Spacebar)">
+              <svg class="ptt-core-icon" viewBox="0 0 24 24">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+              <div class="ptt-label">PUSH TO TALK</div>
+              <div class="ptt-hint">[HOLD SPACEBAR]</div>
+            </button>
+          </div>
+
+          <!-- Hardware Toggle Switch Bar -->
+          <div class="hardware-switch-bar">
+            <div class="tactical-toggle-btn active" id="btnFilterToggle" title="Toggle Tactical Radio DSP Filter">
+              <span class="btn-title">DSP FILTER</span>
+              <span class="btn-val" id="filterStatusLabel">TACTICAL</span>
+            </div>
+
+            <div class="tactical-toggle-btn" id="btnRogerToggle" title="Cycle Roger Beep Style">
+              <span class="btn-title">ROGER BEEP</span>
+              <span class="btn-val" id="rogerStatusLabel">MOTOROLA</span>
+            </div>
+
+            <div class="tactical-toggle-btn" id="btnLoopbackToggle" title="Self-Mic Test (Hear your own radio voice)">
+              <span class="btn-title">MIC TEST</span>
+              <span class="btn-val" id="loopbackStatusLabel">OFF</span>
+            </div>
+
+            <div class="tactical-toggle-btn" id="btnLanguageToggle" title="Cycle Voice Language (English / Hindi / Spanish)">
+              <span class="btn-title">VOX LANG</span>
+              <span class="btn-val" id="langStatusLabel">EN (US)</span>
+            </div>
+          </div>
+
+          <!-- Emergency SOS Trigger Latch -->
+          <div class="sos-latch-container">
+            <button class="sos-button" id="btnSosAlert">
+              <span>⚠</span> EMERGENCY SOS OVERRIDE
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: EXPANDED TACTICAL HUD & FEATURES PANEL -->
+    <div class="tactical-hud-panel">
+      
+      <!-- Nav Tabs -->
+      <div class="hud-nav-tabs">
+        <button class="hud-tab-btn active" data-tab="tab-comms">
+          <span>📻</span> COMMS LOG
+        </button>
+        <button class="hud-tab-btn" data-tab="tab-radar">
+          <span>📡</span> RADAR HUD
+        </button>
+        <button class="hud-tab-btn" data-tab="tab-chat">
+          <span>💬</span> 10-CODES
+        </button>
+        <button class="hud-tab-btn" data-tab="tab-soundboard">
+          <span>🔊</span> SOUNDS
+        </button>
+        <button class="hud-tab-btn" data-tab="tab-network">
+          <span>📱</span> MOBILE LINK
+        </button>
+        <button class="hud-tab-btn" data-tab="tab-settings">
+          <span>⚙</span> CONFIG
+        </button>
+      </div>
+
+      <!-- TAB 1: LIVE AUDIO STATUS -->
+      <div class="hud-tab-content active" id="tab-comms">
+        <div class="comms-history-header">
+          <div class="comms-history-title">Live Audio (Not Recorded)</div>
+        </div>
+
+        <div class="comms-message-list" id="commsLogList">
+          <div style="color: #6e7681; font-family: var(--font-mono); font-size: 11px; text-align: center; margin-top: 30px;">
+            Live audio only. Transmissions are not recorded or replayable.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TACTICAL RADAR HUD & OPERATORS -->
+      <div class="hud-tab-content" id="tab-radar">
+        <div class="radar-display-wrapper">
+          <div class="radar-screen" id="radarScreen">
+            <div class="radar-ring r1"></div>
+            <div class="radar-ring r2"></div>
+            <div class="radar-ring r3"></div>
+            <div class="radar-crosshair-x"></div>
+            <div class="radar-crosshair-y"></div>
+            <div class="radar-sweep-beam"></div>
+            <div class="radar-blip self" style="top: 50%; left: 50%;" title="You"></div>
+            <!-- Dynamic operator blips added here -->
+          </div>
+        </div>
+
+        <div class="comms-history-header" style="margin-top: 10px;">
+          <div class="comms-history-title">Channel Units Online (<span id="operatorCount">1</span>)</div>
+        </div>
+
+        <div class="operators-list" id="operatorsList">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+
+      <!-- TAB 3: QUICK 10-CODES & TACTICAL CHAT -->
+      <div class="hud-tab-content" id="tab-chat">
+        <div class="comms-history-header">
+          <div class="comms-history-title">Standard Radio 10-Codes</div>
+        </div>
+
+        <div class="quick-codes-grid">
+          <button class="btn-10-code" data-code="10-4" data-msg="Acknowledgment / Roger that">
+            <strong>10-4</strong> Message Received / Roger
+          </button>
+          <button class="btn-10-code" data-code="10-7" data-msg="Out of service / Signing off">
+            <strong>10-7</strong> Out of Service / Off Air
+          </button>
+          <button class="btn-10-code" data-code="10-8" data-msg="In service / Ready for calls">
+            <strong>10-8</strong> In Service / Monitoring
+          </button>
+          <button class="btn-10-code" data-code="10-9" data-msg="Repeat message / Say again">
+            <strong>10-9</strong> Say Again / Repeat
+          </button>
+          <button class="btn-10-code" data-code="10-20" data-msg="What is your current location?">
+            <strong>10-20</strong> What's your location?
+          </button>
+          <button class="btn-10-code" data-code="10-33" data-msg="EMERGENCY TRAFFIC ONLY">
+            <strong>10-33</strong> Emergency Traffic
+          </button>
+          <button class="btn-10-code" data-code="10-77" data-msg="Estimated time of arrival (ETA)">
+            <strong>10-77</strong> What is your ETA?
+          </button>
+          <button class="btn-10-code" data-code="10-99" data-msg="Mission completed / All clear">
+            <strong>10-99</strong> Mission Clear / All Good
+          </button>
+        </div>
+
+        <div class="comms-history-header" style="margin-top: 10px;">
+          <div class="comms-history-title">Quick Comms Chat</div>
+        </div>
+
+        <div id="tacticalChatMessages" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px;">
+          <!-- Chat log -->
+        </div>
+
+        <form id="tacticalChatForm" class="chat-input-row">
+          <input type="text" id="tacticalChatInput" class="tactical-input" placeholder="Transmit tactical text..." autocomplete="off">
+          <button type="submit" class="btn-send-chat">SEND</button>
+        </form>
+      </div>
+
+      <!-- TAB 4: SOUNDBOARD / TACTICAL ALERTS -->
+      <div class="hud-tab-content" id="tab-soundboard">
+        <div class="comms-history-header">
+          <div class="comms-history-title">Procedural Radio Alerts & SFX</div>
+        </div>
+
+        <div class="soundboard-grid">
+          <button class="btn-soundboard" id="sndSiren">
+            <span style="font-size: 20px;">🚨</span>
+            <span>SIREN WARBLE</span>
+          </button>
+          <button class="btn-soundboard" id="sndSonar">
+            <span style="font-size: 20px;">📡</span>
+            <span>SONAR PING</span>
+          </button>
+          <button class="btn-soundboard" id="sndRoger">
+            <span style="font-size: 20px;">📻</span>
+            <span>ROGER BEEP</span>
+          </button>
+          <button class="btn-soundboard" id="sndSquelch">
+            <span style="font-size: 20px;">⚡</span>
+            <span>RF SQUELCH BURST</span>
+          </button>
+          <button class="btn-soundboard" id="sndBusy">
+            <span style="font-size: 20px;">🛑</span>
+            <span>CHANNEL BUSY TONE</span>
+          </button>
+          <button class="btn-soundboard" id="sndApollo">
+            <span style="font-size: 20px;">🚀</span>
+            <span>NASA QUINDAR TONE</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 5: MOBILE PAIRING / LOCAL NETWORK QR -->
+      <div class="hud-tab-content" id="tab-network">
+        <div class="network-card">
+          <div class="network-card-title">CONNECT ANOTHER DEVICE</div>
+          <p>Enter the same room name on both devices. A deployed HTTPS link works across different networks; the local link is limited to this Wi-Fi.</p>
+          <div class="network-room-form">
+            <label for="connectRoomName">ROOM NAME</label>
+            <div class="network-room-controls">
+              <input type="text" id="connectRoomName" class="tactical-input" value="DELTA" maxlength="64" autocomplete="off">
+              <button class="btn-primary" id="btnJoinRoom">JOIN ROOM</button>
+            </div>
+            <span id="roomJoinStatus" role="status">Both devices must join the same room.</span>
+          </div>
+          <div class="network-link-section">
+            <span id="networkLinkLabel">LOCAL NETWORK LINK</span>
+            <div class="network-url-box" id="networkUrlDisplay">Finding LAN address...</div>
+            <button class="btn-hub" id="btnCopyDeviceLink" type="button">COPY ROOM LINK</button>
+          </div>
+          <div class="qr-placeholder" id="qrContainer">
+            <img id="qrCodeImg" alt="QR code for the room invite" style="display: none;">
+            <span id="qrLoadingText">Preparing QR code...</span>
+          </div>
+          <p class="network-note" id="networkAccessNote">For remote access, deploy this server or start an HTTPS tunnel, then share its public URL.</p>
+        </div>
+      </div>
+
+      <!-- TAB 6: CONFIG / PROFILE -->
+      <div class="hud-tab-content" id="tab-settings">
+        <div class="comms-history-header">
+          <div class="comms-history-title">Radio Hardware Configuration</div>
+        </div>
+
+        <div class="modal-field">
+          <label>OPERATOR CALLSIGN</label>
+          <input type="text" id="cfgCallsign" class="tactical-input" value="Viper-1" maxlength="16">
+        </div>
+
+        <div class="modal-field">
+          <label>DSP RADIO VOICE EFFECT</label>
+          <select id="cfgVoiceEffect" class="modal-select">
+            <option value="tactical" selected>Tactical RF Radio (Bandpass + Overdrive)</option>
+            <option value="clean">Studio Clean (Unfiltered HD)</option>
+            <option value="deep">Deep Operator (Low Resonance)</option>
+            <option value="robot">Cyber Comms (Robotic Modulator)</option>
+          </select>
+        </div>
+
+        <div class="modal-field">
+          <label>VOICE TRANSCRIPTION LANGUAGE (3 LANGUAGES)</label>
+          <select id="cfgLanguage" class="modal-select">
+            <option value="en-US" selected>English (United States / Global)</option>
+            <option value="hi-IN">Hindi - हिन्दी (India)</option>
+            <option value="es-ES">Spanish - Español (Spain / Latin America)</option>
+          </select>
+        </div>
+
+        <div class="modal-field">
+          <label>ROGER BEEP TONE</label>
+          <select id="cfgRogerStyle" class="modal-select">
+            <option value="motorola" selected>Motorola Dual Tone (960Hz / 1209Hz)</option>
+            <option value="nasa">NASA Quindar Apollo Tone (2475Hz)</option>
+            <option value="chirp">Tactical Military Chirp</option>
+            <option value="standard">Standard CB Pip (1000Hz)</option>
+            <option value="off">Off (Silent Release)</option>
+          </select>
+        </div>
+
+        <div class="modal-field">
+          <label>SELECT CHANNEL FREQUENCY</label>
+          <select id="cfgChannel" class="modal-select">
+            <option value="DELTA" selected>DELTA - Walkie Room</option>
+            <option value="ch-1">CH 01 - Alpha (Dispatch) [462.5625 MHz]</option>
+            <option value="ch-2">CH 02 - Bravo (Tactical Ops) [462.5875 MHz]</option>
+            <option value="ch-3">CH 03 - Charlie (Recon) [462.6125 MHz]</option>
+            <option value="ch-4">CH 04 - Delta (Air Support) [462.6375 MHz]</option>
+            <option value="ch-99">CH 99 - SOS Emergency [467.5625 MHz]</option>
+          </select>
+        </div>
+
+        <div class="modal-field">
+          <label>CUSTOM FREQUENCY / PRIVATE CHANNEL CODE</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="cfgCustomChannel" class="tactical-input" placeholder="e.g. squad-99">
+            <button class="btn-primary" id="btnJoinCustomChannel">JOIN</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btnSaveConfig" style="margin-top: 10px;">SAVE SETTINGS</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Local & Offline Safe Multi-Person Libraries -->
+  <script src="socket.io.min.js"></script>
+  <script src="peerjs.min.js"></script>
+  <!-- DSP Procedural Audio Engine -->
+  <script src="audio-engine.js"></script>
+  <!-- Main Multi-Person PTT Controller -->
+  <script src="app.js"></script>
+
+</body>
+</html>
